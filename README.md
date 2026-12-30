@@ -51,6 +51,8 @@ Open an issue. The most useful answers are to the open questions at the end of [
 
 Part of a wider set of work on governed boundaries between systems: see the [Seam Stack blueprint](https://github.com/jediwright/seam-stack/blob/main/BLUEPRINT.md).
 
+[Governed Crossing](https://github.com/jediwright/governedcrossing) is another draft AT Protocol lexicon of mine. It records when content leaves a person's own system for shared infrastructure, and who authorized it. This repo does not depend on it.
+
 ---
 
 MIT License · Built with AI-collaborative methods · Intellectual direction and authorial responsibility: Jedi Wright · [Systems of Thought](https://www.systemsofthought.com/) · UX Minds, LLC
