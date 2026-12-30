@@ -1,0 +1,20 @@
+{
+  "name": "atproto-skill-lexicon",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Draft AT Protocol record for agent skills, with an offline pack, verify and unpack tool.",
+  "type": "module",
+  "license": "MIT",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "test": "node --test",
+    "skill": "node src/cli.mjs"
+  },
+  "dependencies": {
+    "@atproto/lexicon": "0.7.25",
+    "multiformats": "14.0.8",
+    "yaml": "2.9.1"
+  }
+}

@@ -1,0 +1,82 @@
+{
+  "lexicon": 1,
+  "id": "example.temp.skill.bundle",
+  "defs": {
+    "main": {
+      "type": "record",
+      "key": "any",
+      "description": "An agent skill, as a complete set of content-addressed files. Follows the Agent Skills format.",
+      "record": {
+        "type": "object",
+        "required": [
+          "name",
+          "description",
+          "files",
+          "createdAt"
+        ],
+        "properties": {
+          "name": {
+            "type": "string",
+            "maxLength": 64,
+            "description": "Copy of the SKILL.md frontmatter name."
+          },
+          "description": {
+            "type": "string",
+            "maxGraphemes": 1024,
+            "maxLength": 10240,
+            "description": "Copy of the SKILL.md frontmatter description."
+          },
+          "files": {
+            "type": "array",
+            "minLength": 1,
+            "maxLength": 512,
+            "items": {
+              "type": "ref",
+              "ref": "#file"
+            },
+            "description": "Every file in the skill, each once, SKILL.md included."
+          },
+          "version": {
+            "type": "string",
+            "maxLength": 64,
+            "description": "Author-declared version."
+          },
+          "license": {
+            "type": "string",
+            "maxLength": 256,
+            "description": "SPDX identifier."
+          },
+          "prev": {
+            "type": "cid-link",
+            "description": "CID of the previous version of this record. Carries no address."
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "datetime"
+          }
+        }
+      }
+    },
+    "file": {
+      "type": "object",
+      "required": [
+        "path",
+        "blob"
+      ],
+      "properties": {
+        "path": {
+          "type": "string",
+          "maxLength": 512,
+          "description": "Relative path, forward slashes, no '..' or leading '/'."
+        },
+        "blob": {
+          "type": "blob",
+          "accept": [
+            "*/*"
+          ],
+          "maxSize": 16777216
+        }
+      }
+    }
+  }
+}

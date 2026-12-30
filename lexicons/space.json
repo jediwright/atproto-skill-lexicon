@@ -1,0 +1,15 @@
+{
+  "lexicon": 1,
+  "id": "example.temp.skill.space",
+  "defs": {
+    "main": {
+      "type": "space",
+      "description": "A space that holds agent skills for those its policy lets in.",
+      "key": "any",
+      "title": "Agent skills",
+      "collections": [
+        "example.temp.skill.bundle"
+      ]
+    }
+  }
+}

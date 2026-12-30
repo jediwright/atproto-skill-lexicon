@@ -1,0 +1,56 @@
+# atproto-skill-lexicon
+
+A draft AT Protocol record for agent skills, modeled on [Web Tiles](https://webtil.es): one record lists every file in the skill, and every file is a blob, `SKILL.md` included. The aim is a skill that can live in an [atproto space](https://github.com/bluesky-social/proposals/tree/main/0016-permissioned-data) and be served to an agent over MCP.
+
+It started from a question by [@ngerakines.me](https://bsky.app/profile/ngerakines.me) on Bluesky, asking for a lexicon like webtiles but for agent skills. This is my sketch of an answer. It is not affiliated with that project or endorsed by it.
+
+## Status
+
+Early draft, open for feedback. The `example.temp.*` names are placeholders, not a namespace I am claiming. Nothing here should be published to a real repo yet.
+
+**Tested, offline:** packing a skill, checking it, mapping it to an MCP skills entry, and unpacking it byte for byte.
+
+**Not tested:** writing to a real PDS or space, and loading a skill in a real MCP host.
+
+## What's here
+
+| Path | What it is |
+|---|---|
+| [`SPEC.md`](SPEC.md) | The record, its rules, the MCP mapping, trust limits and open questions |
+| [`lexicons/bundle.json`](lexicons/bundle.json) | The skill record |
+| [`lexicons/space.json`](lexicons/space.json) | A space type for skills |
+| [`src/`](src/) | The pack, verify, entry and unpack tool. It makes no network requests |
+| [`test/`](test/) | Tests, with a small example skill |
+
+## Try it
+
+Needs Node 22 or later.
+
+```
+npm ci
+npm test
+npm run skill -- check  path/to/my-skill
+npm run skill -- pack   path/to/my-skill out/my-skill
+npm run skill -- entry  out/my-skill alice
+npm run skill -- unpack out/my-skill out/copy
+```
+
+`check` also prints the length of `SKILL.md`, for comparison with records that hold it as text.
+
+As of 30 December 2026, `npm audit` reports a high-severity memory-exhaustion issue in `zod`, which comes in through `@atproto/lexicon` and has no fix available. Don't run this tool on records from people you don't trust.
+
+## Why not `org.v-it.skill`?
+
+[vit](https://github.com/solpbc/vit) already has a skill record, and one shared record would be better than two. The difference that matters here is that vit holds `SKILL.md` as text, limited to 15,000 graphemes. Of 15 skills I tried, 10 were longer. If vit could also take `SKILL.md` as a blob, I would rather see that than a second lexicon.
+
+## Feedback
+
+Open an issue. The most useful answers are to the open questions at the end of [`SPEC.md`](SPEC.md).
+
+## Related
+
+Part of a wider set of work on governed boundaries between systems: see the [Seam Stack blueprint](https://github.com/jediwright/seam-stack/blob/main/BLUEPRINT.md).
+
+---
+
+MIT License · Built with AI-collaborative methods · Intellectual direction and authorial responsibility: Jedi Wright · [Systems of Thought](https://www.systemsofthought.com/) · UX Minds, LLC
