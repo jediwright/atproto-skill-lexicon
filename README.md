@@ -10,7 +10,9 @@ Early draft, open for feedback. The `example.temp.*` names are placeholders, not
 
 **Tested, offline:** packing a skill, checking it, mapping it to an MCP skills entry, and unpacking it byte for byte.
 
-**Not tested:** writing to a real PDS or space, and loading a skill in a real MCP host.
+**Tested on a local network, with a separate script:** saving skills to a space on Bluesky's reference PDS software, reading them from a member's account on a second PDS, being refused as a non-member, and listing and verifying them with the official MCP client library.
+
+**Not tested:** a hosted PDS, any other PDS software, and a finished MCP host. This tool has no network code, so it can't publish yet.
 
 ## What's here
 
@@ -31,17 +33,21 @@ npm ci
 npm test
 npm run skill -- check  path/to/my-skill
 npm run skill -- pack   path/to/my-skill out/my-skill
-npm run skill -- entry  out/my-skill alice
+npm run skill -- entry  out/my-skill did:plc:example
 npm run skill -- unpack out/my-skill out/copy
 ```
 
-`check` also prints the length of `SKILL.md`, for comparison with records that hold it as text.
+`check` and `pack` list every file they include. They refuse hidden files, such as `.env`, and `node_modules`. To include a hidden file on purpose, name it: `--allow .example`. `check` also prints the length of `SKILL.md`, for comparison with records that hold it as text.
+
+To replace an earlier version, pass its record CID to `pack` with `--prev`.
+
+If you write the record to a PDS yourself, first pass it through `withUploadedBlobs()` with the references `uploadBlob` returned. See rule R7 in [`SPEC.md`](SPEC.md).
 
 As of 30 December 2026, `npm audit` reports a high-severity memory-exhaustion issue in `zod`, which comes in through `@atproto/lexicon` and has no fix available. Don't run this tool on records from people you don't trust.
 
 ## Why not `org.v-it.skill`?
 
-[vit](https://github.com/solpbc/vit) already has a skill record, and one shared record would be better than two. The difference that matters here is that vit holds `SKILL.md` as text, limited to 15,000 graphemes. Of 15 skills I tried, 10 were longer. If vit could also take `SKILL.md` as a blob, I would rather see that than a second lexicon.
+[vit](https://github.com/solpbc/vit) already has a skill record, and one shared record would be better than two. The difference that matters here is that vit holds `SKILL.md` as text, limited to 15,000 graphemes, with at most 16 other files. Many skills fit, but some don't. If vit could also take `SKILL.md` as a blob, I would rather see that than a second lexicon.
 
 ## Feedback
 

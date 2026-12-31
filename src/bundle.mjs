@@ -17,13 +17,29 @@ export const MAX_BYTES = 16 * 1024 * 1024;
 const IGNORED = new Set(['.DS_Store', '.git']);
 const NAME = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 
-/** Every file under dir, as sorted relative paths. Links are refused, not followed. */
-export function listFiles(dir, prefix = '') {
+const isPrivate = (p) => p.split('/').some((s) => s.startsWith('.') || s === 'node_modules');
+
+/**
+ * Every file under dir, as sorted relative paths. Links are refused, not followed.
+ * Hidden files and node_modules are refused too, since they are easy to publish by
+ * mistake. Name a hidden file in allow to include it on purpose.
+ */
+export function listFiles(dir, { allow = [] } = {}) {
+  const files = walk(dir);
+  const blocked = files.filter((p) => isPrivate(p) && !allow.includes(p));
+  if (blocked.length) {
+    const more = blocked.length > 5 ? ` and ${blocked.length - 5} more` : '';
+    throw new Error(`Hidden or dependency files found: ${blocked.slice(0, 5).join(', ')}${more}. Remove them, or allow each one by name`);
+  }
+  return files;
+}
+
+function walk(dir, prefix = '') {
   const out = [];
   for (const e of readdirSync(join(dir, prefix), { withFileTypes: true })) {
     if (IGNORED.has(e.name)) continue;
     const rel = prefix ? `${prefix}/${e.name}` : e.name;
-    if (e.isDirectory()) out.push(...listFiles(dir, rel));
+    if (e.isDirectory()) out.push(...walk(dir, rel));
     else if (e.isFile()) out.push(rel);
     else throw new Error(`Not a regular file: ${rel}`);
   }
@@ -77,6 +93,29 @@ export async function checkFile(file, bytes) {
   if ((await cidOf(bytes)) !== file.blob.ref.$link) throw new Error(`Content mismatch: ${file.path}`);
 }
 
+/** Checks SKILL.md against the record. The only file a server needs to list a skill. */
+export async function checkSkillMd(record, bytes) {
+  checkRecord(record);
+  await checkFile(record.files.find((f) => f.path === 'SKILL.md'), bytes);
+  const fm = frontmatter(bytes);
+  if (fm.name !== record.name || fm.description.trim() !== record.description) {
+    throw new Error('Record name or description does not match SKILL.md');
+  }
+  const copies = copiedFields(fm);
+  for (const k of ['license', 'version']) {
+    if (record[k] !== undefined && record[k] !== copies[k]) throw new Error(`Record ${k} does not match SKILL.md`);
+  }
+  return fm;
+}
+
+// Copied only when the author wrote text that fits the record. A version such as
+// 1.10 without quotes is a number in YAML and would lose its zero, so it is left out.
+function copiedFields(fm) {
+  const text = (v, max) => (typeof v === 'string' && v !== '' && Buffer.byteLength(v) <= max ? v : undefined);
+  const out = { license: text(fm.license, 256), version: text(fm.metadata?.version, 64) };
+  return Object.fromEntries(Object.entries(out).filter(([, v]) => v !== undefined));
+}
+
 /** Full check. blobs is a Map of CID string to bytes. Returns the frontmatter. */
 export async function verify(record, blobs) {
   checkRecord(record);
@@ -85,17 +124,14 @@ export async function verify(record, blobs) {
     if (!bytes) throw new Error(`Missing file content: ${f.path}`);
     await checkFile(f, bytes);
   }
-  const fm = frontmatter(blobs.get(record.files.find((f) => f.path === 'SKILL.md').blob.ref.$link));
-  if (fm.name !== record.name || fm.description.trim() !== record.description) {
-    throw new Error('Record name or description does not match SKILL.md');
-  }
-  return fm;
+  return checkSkillMd(record, blobs.get(record.files.find((f) => f.path === 'SKILL.md').blob.ref.$link));
 }
 
-export async function pack(dir, { createdAt = new Date().toISOString() } = {}) {
+/** prev is the CID of the record this one replaces, as the PDS reported it. */
+export async function pack(dir, { createdAt = new Date().toISOString(), allow = [], prev } = {}) {
   const blobs = new Map();
   const files = [];
-  for (const path of listFiles(dir)) {
+  for (const path of listFiles(dir, { allow })) {
     const bytes = readFileSync(join(dir, path));
     const cid = await cidOf(bytes);
     blobs.set(cid, bytes);
@@ -106,15 +142,39 @@ export async function pack(dir, { createdAt = new Date().toISOString() } = {}) {
   }
   if (!files.some((f) => f.path === 'SKILL.md')) throw new Error('SKILL.md is missing');
   const fm = frontmatter(readFileSync(join(dir, 'SKILL.md')));
-  const record = { $type: NSID, name: fm.name, description: fm.description.trim(), files, createdAt };
+  const record = { $type: NSID, name: fm.name, description: fm.description.trim(), files, ...copiedFields(fm), createdAt };
+  if (prev) record.prev = { $link: CID.parse(prev).toString() };
   await verify(record, blobs);
   return { record, blobs };
 }
 
-/** The entry an MCP server would return from skills/list or skills/get. */
-export async function mcpEntry(record, blobs, prefix = '') {
-  const fm = await verify(record, blobs);
-  const base = `skill://${prefix ? prefix + '/' : ''}${record.name}`;
+/**
+ * Returns the record with the blob references a PDS gave back from uploadBlob.
+ * A PDS may detect a file's type and refuse a record that names another one, so
+ * use this before writing the record. uploaded is a Map of CID string to reference.
+ */
+export function withUploadedBlobs(record, uploaded) {
+  const files = record.files.map((f) => {
+    const cid = f.blob.ref.$link;
+    const got = uploaded.get(cid);
+    if (!got) throw new Error(`Not uploaded: ${f.path}`);
+    const gotCid = typeof got.ref === 'string' ? got.ref : got.ref?.$link ?? String(got.ref);
+    if (gotCid !== cid || got.size !== f.blob.size) throw new Error(`Upload does not match: ${f.path}`);
+    return { ...f, blob: { $type: 'blob', ref: { $link: cid }, mimeType: got.mimeType, size: got.size } };
+  });
+  const out = { ...record, files };
+  checkRecord(out);
+  return out;
+}
+
+/**
+ * The entry an MCP server would return from skills/list or skills/get. Needs only
+ * SKILL.md. Check every other file with checkFile when it is read. Use the author's
+ * DID as the prefix, so that two authors can share a skill name.
+ */
+export async function mcpEntry(record, skillMd, prefix = '') {
+  const fm = await checkSkillMd(record, skillMd);
+  const base = ['skill:/', ...prefix.split('/').filter(Boolean).map(encodeURIComponent), record.name].join('/');
   const uri = (p) => `${base}/${p.split('/').map(encodeURIComponent).join('/')}`;
   return {
     uri: uri('SKILL.md'),

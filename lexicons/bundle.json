@@ -39,12 +39,12 @@
           "version": {
             "type": "string",
             "maxLength": 64,
-            "description": "Author-declared version."
+            "description": "Copy of metadata.version in the SKILL.md frontmatter."
           },
           "license": {
             "type": "string",
             "maxLength": 256,
-            "description": "SPDX identifier."
+            "description": "Copy of the SKILL.md frontmatter license."
           },
           "prev": {
             "type": "cid-link",
