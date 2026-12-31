@@ -1,3 +1,12 @@
 node_modules/
 .DS_Store
 /out/
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.log
+*.tgz
+.idea/
+.vscode/
