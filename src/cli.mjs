@@ -5,8 +5,8 @@ import { parseArgs } from 'node:util';
 import { mcpEntry, pack, readBundle, unpack, verify, writeBundle } from './bundle.mjs';
 
 const USAGE = `Usage:
-  npm run skill -- check  <skill folder> [--allow <hidden file>]
-  npm run skill -- pack   <skill folder> <new bundle folder> [--allow <hidden file>] [--prev <cid>]
+  npm run skill -- check  <skill folder> [--allow <file>]
+  npm run skill -- pack   <skill folder> <new bundle folder> [--allow <file>] [--prev <cid>]
   npm run skill -- verify <bundle folder>
   npm run skill -- entry  <bundle folder> [author DID]
   npm run skill -- unpack <bundle folder> <new skill folder>`;

@@ -37,7 +37,7 @@ npm run skill -- entry  out/my-skill did:plc:example
 npm run skill -- unpack out/my-skill out/copy
 ```
 
-`check` and `pack` list every file they include. They refuse hidden files, such as `.env`, and `node_modules`. To include a hidden file on purpose, name it: `--allow .example`. `check` also prints the length of `SKILL.md`, for comparison with records that hold it as text.
+`check` and `pack` list every file they include. They refuse hidden files, such as `.env`, and `node_modules`. They also refuse empty files, such as a bare `__init__.py`, because some PDSs won't store them. A one-line comment in the file is enough. To include a hidden or empty file on purpose, name it: `--allow .example`. `check` also prints the length of `SKILL.md`, for comparison with records that hold it as text.
 
 To replace an earlier version, pass its record CID to `pack` with `--prev`.
 

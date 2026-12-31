@@ -1,6 +1,6 @@
 # Agent skills as AT Protocol records: draft
 
-Draft 0.2, 30 December 2026. Placeholder names throughout.
+Draft 0.2.1, 30 December 2026. Placeholder names throughout.
 
 ## 1. The idea
 
@@ -32,7 +32,7 @@ Rules the lexicon can't express:
 - **R6.** Every blob CID is a raw SHA-256 CID, as atproto blobs already are.
 - **R7.** A record carries the blob references its PDS returned, media type included. A PDS may detect a file's type and refuse a record that names another. Readers rely on the CID and size, not the type.
 
-A packer refuses hidden files and `node_modules` unless the author names them, since they are easy to publish by mistake.
+A packer refuses hidden files and `node_modules` unless the author names them, since they are easy to publish by mistake. It treats empty files the same way, since a PDS may refuse an empty blob. A reader accepts an empty file.
 
 Suggested record key: the skill name, so a space holds one current copy per author.
 

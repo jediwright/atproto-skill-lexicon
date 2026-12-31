@@ -114,6 +114,14 @@ test('a hidden file can be allowed by name, and only that one', async () => {
   await assert.rejects(pack(dir, { allow: ['.keep'] }), /\.env/);
 });
 
+test('empty files are refused, and each can be allowed by name', async () => {
+  const dir = skillWith({ '__init__.py': '', 'lib/__init__.py': '' });
+  await assert.rejects(pack(dir), /Empty files found: __init__\.py, lib\/__init__\.py/);
+  await assert.rejects(pack(dir, { allow: ['__init__.py'] }), /Empty files found: lib\/__init__\.py/);
+  const { record, blobs } = await pack(dir, { allow: ['__init__.py', 'lib/__init__.py'] });
+  await verify(record, blobs);
+});
+
 const uploads = (record, change = {}) =>
   new Map(record.files.map((f) => [f.blob.ref.$link, { ...f.blob, mimeType: 'image/png', ...change }]));
 

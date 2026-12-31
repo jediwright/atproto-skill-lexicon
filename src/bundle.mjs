@@ -127,18 +127,27 @@ export async function verify(record, blobs) {
   return checkSkillMd(record, blobs.get(record.files.find((f) => f.path === 'SKILL.md').blob.ref.$link));
 }
 
-/** prev is the CID of the record this one replaces, as the PDS reported it. */
+/**
+ * Empty files are refused unless named in allow, since some PDSs refuse them.
+ * prev is the CID of the record this one replaces, as the PDS reported it.
+ */
 export async function pack(dir, { createdAt = new Date().toISOString(), allow = [], prev } = {}) {
   const blobs = new Map();
   const files = [];
+  const empty = [];
   for (const path of listFiles(dir, { allow })) {
     const bytes = readFileSync(join(dir, path));
+    if (!bytes.length && !allow.includes(path)) empty.push(path);
     const cid = await cidOf(bytes);
     blobs.set(cid, bytes);
     files.push({
       path,
       blob: { $type: 'blob', ref: { $link: cid }, mimeType: 'application/octet-stream', size: bytes.length },
     });
+  }
+  if (empty.length) {
+    const more = empty.length > 5 ? ` and ${empty.length - 5} more` : '';
+    throw new Error(`Empty files found: ${empty.slice(0, 5).join(', ')}${more}. Some PDSs refuse them. Add a line to each, remove them, or allow each one by name`);
   }
   if (!files.some((f) => f.path === 'SKILL.md')) throw new Error('SKILL.md is missing');
   const fm = frontmatter(readFileSync(join(dir, 'SKILL.md')));
