@@ -28,7 +28,7 @@ Rules the lexicon can't express:
 - **R2.** Paths are relative and use forward slashes, with no empty, `.` or `..` segments. No two paths may differ only by letter case or Unicode form.
 - **R3.** `name` and `description` match the frontmatter, ignoring space at either end of the description. `license` and `version`, when present, match it too. A reader refuses a mismatch.
 - **R4.** At most 512 files and 16 MiB in total. These are the MCP Skills extension's limits. A PDS may accept less per file: the reference PDS accepts 5 MiB by default.
-- **R5.** `prev` is a CID and never an address, so an update does not name the space an earlier version was in. Someone who holds the earlier record can still recognize its CID.
+- **R5.** `prev` is a CID and never an address, so an update does not name the space an earlier version was in. Someone who holds the earlier record can still recognize its CID. When a skill that was private is published, leave `prev` out unless the earlier version is public too.
 - **R6.** Every blob CID is a raw SHA-256 CID, as atproto blobs already are.
 - **R7.** A record carries the blob references its PDS returned, media type included. A PDS may detect a file's type and refuse a record that names another. Readers rely on the CID and size, not the type.
 
