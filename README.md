@@ -43,7 +43,7 @@ To replace an earlier version, pass its record CID to `pack` with `--prev`.
 
 If you write the record to a PDS yourself, first pass it through `withUploadedBlobs()` with the references `uploadBlob` returned. See rule R7 in [`SPEC.md`](SPEC.md).
 
-As of 30 December 2026, `npm audit` reports a high-severity memory-exhaustion issue in `zod`, which comes in through `@atproto/lexicon` and has no fix available. Don't run this tool on records from people you don't trust.
+`package.json` sets `zod` to 4.6.7. The version `@atproto/lexicon` asks for has a known memory-exhaustion issue ([GHSA-mrhx-c7xc-m3w5](https://github.com/advisories/GHSA-mrhx-c7xc-m3w5)). Remove the override once `@atproto/lexicon` moves to a fixed version.
 
 ## Why not `org.v-it.skill`?
 

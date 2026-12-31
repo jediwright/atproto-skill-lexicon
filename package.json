@@ -16,5 +16,8 @@
     "@atproto/lexicon": "0.7.25",
     "multiformats": "14.0.8",
     "yaml": "2.9.1"
+  },
+  "overrides": {
+    "zod": "4.6.7"
   }
 }
