@@ -12,7 +12,9 @@ Early draft, open for feedback. The `example.temp.*` names are placeholders, not
 
 **Tested on a local network, with a separate script:** saving skills to a space on Bluesky's reference PDS software, reading them from a member's account on a second PDS, being refused as a non-member, and listing and verifying them with the official MCP client library.
 
-**Not tested:** a hosted PDS, any other PDS software, and a finished MCP host. This tool has no network code, so it can't publish yet.
+I also tried it locally on a second, independent PDS implementation: saving skills to a space and reading them from a member's account.
+
+**Not tested:** a hosted PDS and a finished MCP host. This tool has no network code, so it can't publish yet.
 
 ## What's here
 
